@@ -1,0 +1,662 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ast-green: #1a6b3a;
+    --ast-gold: #c8941a;
+    --ast-dark: #0d1117;
+    --ast-surface: #161b22;
+    --ast-border: rgba(255,255,255,0.08);
+    --ast-text: #e6edf3;
+    --ast-muted: #8b949e;
+    --ast-accent: #39d353;
+    --ast-blue: #388bfd;
+    --ast-purple: #8b5cf6;
+    --radius: 10px;
+  }
+  body { font-family: 'Space Grotesk', sans-serif; background: var(--ast-dark); color: var(--ast-text); min-height: 100vh; }
+  
+  /* NAV */
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; border-bottom: 1px solid var(--ast-border); background: rgba(13,17,23,0.95); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--ast-green), var(--ast-gold)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #fff; }
+  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; line-height: 1.2; }
+  .logo-sub { font-size: 10px; color: var(--ast-muted); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 400; }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-link { padding: 7px 14px; border-radius: 7px; font-size: 13px; color: var(--ast-muted); cursor: pointer; transition: all 0.2s; border: none; background: none; font-family: inherit; }
+  .nav-link:hover, .nav-link.active { color: var(--ast-text); background: rgba(255,255,255,0.07); }
+  .nav-actions { display: flex; gap: 8px; align-items: center; }
+  .btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-family: inherit; font-weight: 500; cursor: pointer; transition: all 0.18s; border: none; }
+  .btn-ghost { background: transparent; border: 1px solid var(--ast-border); color: var(--ast-text); }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.05); }
+  .btn-primary { background: var(--ast-green); color: #fff; }
+  .btn-primary:hover { background: #1f7d44; }
+  .btn-gold { background: var(--ast-gold); color: #fff; }
+  .btn-gold:hover { background: #d9a120; }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* HERO */
+  .hero { padding: 80px 32px 60px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 600px; height: 400px; background: radial-gradient(ellipse, rgba(26,107,58,0.18) 0%, transparent 70%); pointer-events: none; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 20px; border: 1px solid rgba(57,211,83,0.3); background: rgba(57,211,83,0.08); color: var(--ast-accent); font-size: 12px; font-weight: 500; margin-bottom: 24px; }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; background: var(--ast-accent); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero h1 { font-size: 52px; font-weight: 700; letter-spacing: -2px; line-height: 1.05; margin-bottom: 20px; }
+  .hero h1 span { background: linear-gradient(135deg, var(--ast-accent), var(--ast-gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-sub { font-size: 17px; color: var(--ast-muted); max-width: 580px; margin: 0 auto 36px; line-height: 1.6; font-weight: 400; }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .hero-stats { display: flex; gap: 40px; justify-content: center; margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--ast-border); }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 700; color: var(--ast-text); letter-spacing: -1px; }
+  .stat-label { font-size: 12px; color: var(--ast-muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+  /* AI CHAT DEMO */
+  .ai-demo { max-width: 680px; margin: 48px auto 0; background: var(--ast-surface); border: 1px solid var(--ast-border); border-radius: 14px; overflow: hidden; }
+  .ai-demo-header { padding: 14px 18px; border-bottom: 1px solid var(--ast-border); display: flex; align-items: center; gap: 10px; }
+  .ai-avatar { width: 28px; height: 28px; background: linear-gradient(135deg, var(--ast-green), var(--ast-gold)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+  .ai-name { font-size: 13px; font-weight: 500; }
+  .ai-status { font-size: 11px; color: var(--ast-accent); margin-left: auto; }
+  .ai-messages { padding: 16px 18px; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+  .msg-bubble { padding: 10px 14px; border-radius: 10px; font-size: 13px; line-height: 1.55; max-width: 85%; }
+  .msg.ai .msg-bubble { background: rgba(255,255,255,0.05); color: var(--ast-text); }
+  .msg.user .msg-bubble { background: var(--ast-green); color: #fff; }
+  .msg-avatar { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .msg.ai .msg-avatar { background: linear-gradient(135deg,var(--ast-green),var(--ast-gold)); color:#fff; }
+  .msg.user .msg-avatar { background: var(--ast-blue); color:#fff; }
+  .ai-input-row { padding: 12px 18px; border-top: 1px solid var(--ast-border); display: flex; gap: 8px; }
+  .ai-input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--ast-border); border-radius: 8px; padding: 9px 14px; color: var(--ast-text); font-family: inherit; font-size: 13px; outline: none; }
+  .ai-input:focus { border-color: rgba(26,107,58,0.5); }
+  .ask-btn { padding: 9px 16px; background: var(--ast-green); border: none; border-radius: 8px; color: #fff; font-size: 13px; cursor: pointer; font-family: inherit; font-weight: 500; }
+
+  /* TOPICS GRID */
+  .section { padding: 48px 32px; max-width: 1100px; margin: 0 auto; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .section-title { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+  .section-sub { font-size: 13px; color: var(--ast-muted); }
+  .topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .topic-card { background: var(--ast-surface); border: 1px solid var(--ast-border); border-radius: var(--radius); padding: 20px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+  .topic-card:hover { border-color: rgba(255,255,255,0.18); transform: translateY(-2px); }
+  .topic-card::after { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--card-accent, var(--ast-green)); }
+  .topic-icon { font-size: 24px; margin-bottom: 10px; }
+  .topic-name { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+  .topic-desc { font-size: 12px; color: var(--ast-muted); line-height: 1.5; margin-bottom: 12px; }
+  .topic-meta { display: flex; align-items: center; gap: 10px; }
+  .topic-badge { font-size: 10px; padding: 3px 8px; border-radius: 4px; font-weight: 500; }
+  .badge-green { background: rgba(57,211,83,0.12); color: var(--ast-accent); }
+  .badge-blue { background: rgba(56,139,253,0.12); color: var(--ast-blue); }
+  .badge-purple { background: rgba(139,92,246,0.12); color: var(--ast-purple); }
+  .badge-gold { background: rgba(200,148,26,0.15); color: var(--ast-gold); }
+  .topic-students { font-size: 11px; color: var(--ast-muted); margin-left: auto; }
+
+  /* TOPIC VIEW */
+  .topic-detail { max-width: 900px; margin: 0 auto; padding: 40px 32px; }
+  .back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--ast-muted); font-size: 13px; cursor: pointer; margin-bottom: 24px; transition: color 0.2s; background: none; border: none; font-family: inherit; }
+  .back-btn:hover { color: var(--ast-text); }
+  .topic-detail-header { margin-bottom: 32px; }
+  .topic-detail-title { font-size: 32px; font-weight: 700; letter-spacing: -1px; margin-bottom: 8px; }
+  .topic-detail-meta { display: flex; gap: 16px; align-items: center; color: var(--ast-muted); font-size: 13px; }
+  .tab-bar { display: flex; gap: 2px; border-bottom: 1px solid var(--ast-border); margin-bottom: 28px; }
+  .tab { padding: 10px 18px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--ast-muted); border: none; background: none; font-family: inherit; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
+  .tab.active { color: var(--ast-text); border-bottom-color: var(--ast-green); }
+  .lesson-list { display: flex; flex-direction: column; gap: 8px; }
+  .lesson-item { background: var(--ast-surface); border: 1px solid var(--ast-border); border-radius: 8px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: all 0.2s; }
+  .lesson-item:hover { border-color: rgba(255,255,255,0.15); }
+  .lesson-num { width: 28px; height: 28px; background: rgba(26,107,58,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--ast-accent); flex-shrink: 0; }
+  .lesson-info { flex: 1; }
+  .lesson-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .lesson-sub { font-size: 12px; color: var(--ast-muted); }
+  .lesson-duration { font-size: 12px; color: var(--ast-muted); }
+  .progress-bar-wrap { background: rgba(255,255,255,0.06); border-radius: 4px; height: 6px; margin-top: 16px; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--ast-green), var(--ast-gold)); border-radius: 4px; transition: width 0.5s; }
+  
+  /* AI EXPLAIN BOX */
+  .ai-explain { background: rgba(26,107,58,0.08); border: 1px solid rgba(26,107,58,0.25); border-radius: 10px; padding: 20px; margin: 20px 0; }
+  .ai-explain-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--ast-accent); }
+  .ai-explain-body { font-size: 14px; line-height: 1.7; color: var(--ast-text); }
+  .ai-explain-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .mini-btn { padding: 6px 12px; font-size: 12px; border-radius: 6px; border: 1px solid var(--ast-border); background: rgba(255,255,255,0.04); color: var(--ast-muted); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .mini-btn:hover { color: var(--ast-text); border-color: rgba(255,255,255,0.2); }
+
+  /* COMMENTS */
+  .comments-section { margin-top: 28px; }
+  .comment-form { display: flex; gap: 10px; margin-bottom: 22px; align-items: flex-start; }
+  .comment-form textarea { flex: 1; background: var(--ast-surface); border: 1px solid var(--ast-border); border-radius: 8px; padding: 10px 14px; color: var(--ast-text); font-family: inherit; font-size: 13px; resize: none; outline: none; min-height: 70px; line-height: 1.5; }
+  .comment-form textarea:focus { border-color: rgba(26,107,58,0.5); }
+  .comment-post-btn { padding: 10px 18px; background: var(--ast-green); border: none; border-radius: 8px; color: #fff; font-size: 13px; cursor: pointer; font-family: inherit; white-space: nowrap; font-weight: 500; margin-top: 0; }
+  .comment { display: flex; gap: 12px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--ast-border); }
+  .comment-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+  .comment-body { flex: 1; }
+  .comment-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
+  .comment-author { font-size: 13px; font-weight: 600; }
+  .comment-role { font-size: 11px; color: var(--ast-muted); }
+  .comment-time { font-size: 11px; color: var(--ast-muted); margin-left: auto; }
+  .comment-text { font-size: 13px; line-height: 1.6; color: var(--ast-text); }
+  .comment-actions { display: flex; gap: 14px; margin-top: 8px; }
+  .comment-action { font-size: 12px; color: var(--ast-muted); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .comment-action:hover { color: var(--ast-text); }
+  .researcher-badge { background: rgba(200,148,26,0.15); color: var(--ast-gold); font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+
+  /* SIGNUP MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal { background: var(--ast-surface); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; width: 100%; max-width: 440px; padding: 32px; }
+  .modal-title { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .modal-sub { font-size: 13px; color: var(--ast-muted); margin-bottom: 28px; }
+  .form-row { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--ast-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .form-input { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--ast-border); border-radius: 8px; padding: 10px 14px; color: var(--ast-text); font-family: inherit; font-size: 14px; outline: none; transition: border 0.2s; }
+  .form-input:focus { border-color: rgba(26,107,58,0.5); }
+  .role-select { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .role-opt { padding: 10px; border: 1px solid var(--ast-border); border-radius: 8px; text-align: center; cursor: pointer; font-size: 13px; transition: all 0.15s; }
+  .role-opt:hover { border-color: rgba(255,255,255,0.2); }
+  .role-opt.selected { border-color: var(--ast-green); background: rgba(26,107,58,0.1); color: var(--ast-accent); }
+  .role-opt-icon { font-size: 20px; margin-bottom: 4px; }
+  .modal-submit { width: 100%; padding: 12px; background: var(--ast-green); border: none; border-radius: 8px; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; margin-top: 8px; transition: background 0.2s; }
+  .modal-submit:hover { background: #1f7d44; }
+  .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--ast-muted); font-size: 18px; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+  .modal-close:hover { background: rgba(255,255,255,0.07); color: var(--ast-text); }
+  .modal-wrapper { position: relative; }
+  .success-check { width: 60px; height: 60px; background: rgba(57,211,83,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 28px; }
+  
+  /* RESEARCHERS VIEW */
+  .researchers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .researcher-card { background: var(--ast-surface); border: 1px solid var(--ast-border); border-radius: var(--radius); padding: 20px; }
+  .researcher-header { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .researcher-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+  .researcher-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .researcher-affil { font-size: 12px; color: var(--ast-muted); }
+  .researcher-topics { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .researcher-topic-tag { font-size: 11px; padding: 3px 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--ast-border); border-radius: 4px; color: var(--ast-muted); }
+  .researcher-insight { font-size: 13px; line-height: 1.55; color: var(--ast-text); border-left: 2px solid var(--ast-gold); padding-left: 12px; margin-top: 12px; }
+</style>
+
+<div id="app">
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="logo">
+    <div class="logo-icon">A</div>
+    <div>
+      <div class="logo-text">Africa Science & Technology</div>
+      <div class="logo-sub">AI Digital University</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showView('home')">Home</button>
+    <button class="nav-link" onclick="showView('topics')">Courses</button>
+    <button class="nav-link" onclick="showView('researchers')">Researchers</button>
+    <button class="nav-link" onclick="showView('community')">Community</button>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-ghost" onclick="showModal('login')">Sign in</button>
+    <button class="btn btn-primary" onclick="showModal('signup')">Enroll free</button>
+  </div>
+</nav>
+
+<!-- HOME VIEW -->
+<div id="view-home" class="view active">
+  <div class="hero">
+    <div class="hero-badge">AI-powered university — live now</div>
+    <h1>Learn Science &<br><span>Technology Like a Pro</span></h1>
+    <p class="hero-sub">Africa's first AI-native university. Every topic explained until you truly understand — with real-time AI tutoring, expert researchers, and a global community.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="showModal('signup')" style="padding:12px 28px;font-size:15px;">Start learning free</button>
+      <button class="btn btn-ghost" onclick="showView('topics')" style="padding:12px 28px;font-size:15px;">Browse courses</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">48+</div><div class="stat-label">Courses</div></div>
+      <div class="stat"><div class="stat-num">12,400</div><div class="stat-label">Students</div></div>
+      <div class="stat"><div class="stat-num">320</div><div class="stat-label">Researchers</div></div>
+      <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Comprehension rate</div></div>
+    </div>
+  </div>
+
+  <div class="section" style="padding-top:0;">
+    <div class="ai-demo">
+      <div class="ai-demo-header">
+        <div class="ai-avatar">A</div>
+        <div>
+          <div class="ai-name">ASTA — AI Tutor</div>
+        </div>
+        <div class="ai-status">● Online</div>
+      </div>
+      <div class="ai-messages" id="demo-msgs">
+        <div class="msg ai">
+          <div class="msg-avatar">A</div>
+          <div class="msg-bubble">Hello! I am ASTA, your personal AI tutor at Africa Science & Technology University. Ask me anything — I will explain it until you fully understand. What topic are you studying today?</div>
+        </div>
+      </div>
+      <div class="ai-input-row">
+        <input class="ai-input" id="demo-input" placeholder="Ask anything — e.g. explain how a transformer works..." onkeydown="if(event.key==='Enter')sendDemoMsg()" />
+        <button class="ask-btn" onclick="sendDemoMsg()">Ask ASTA</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Featured Courses</div>
+        <div class="section-sub">Engineered to build deep understanding</div>
+      </div>
+      <button class="btn btn-ghost" onclick="showView('topics')">View all →</button>
+    </div>
+    <div class="topics-grid" id="featured-topics"></div>
+  </div>
+</div>
+
+<!-- TOPICS VIEW -->
+<div id="view-topics" class="view">
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">All Courses</div>
+        <div class="section-sub">Click any course to learn with AI — every concept explained deeply</div>
+      </div>
+    </div>
+    <div class="topics-grid" id="all-topics"></div>
+  </div>
+</div>
+
+<!-- TOPIC DETAIL VIEW -->
+<div id="view-topic-detail" class="view">
+  <div class="topic-detail" id="topic-detail-content"></div>
+</div>
+
+<!-- RESEARCHERS VIEW -->
+<div id="view-researchers" class="view">
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Researcher Community</div>
+        <div class="section-sub">Insights and comments from world-class researchers on every topic</div>
+      </div>
+    </div>
+    <div class="researchers-grid" id="researchers-grid"></div>
+  </div>
+</div>
+
+<!-- COMMUNITY VIEW -->
+<div id="view-community" class="view">
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Community Hub</div>
+        <div class="section-sub">Student & researcher discussions across all topics</div>
+      </div>
+    </div>
+    <div id="community-list"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" style="display:none;" onclick="if(event.target===this)closeModal()">
+  <div class="modal-wrapper">
+    <div class="modal" id="modal-content"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const TOPICS = [
+  { id:1, icon:'🤖', name:'Artificial Intelligence', desc:'Machine learning, neural networks, deep learning, and AI systems design.', tag:'badge-green', tagLabel:'Core AI', students:3840, accent:'#39d353', color:'rgba(57,211,83,0.15)',
+    lessons:['Introduction to AI & Machine Learning','Supervised vs Unsupervised Learning','Neural Network Architecture','Training & Backpropagation','Convolutional Neural Networks','Transformer Models','Reinforcement Learning','AI Ethics & Fairness','Building AI Applications','Large Language Models'],
+    desc2:'From perceptrons to transformers — master the full AI stack with hands-on projects and ASTA\'s step-by-step explanations.' },
+  { id:2, icon:'⚛️', name:'Quantum Computing', desc:'Quantum mechanics principles, qubits, quantum algorithms and hardware.', tag:'badge-purple', tagLabel:'Advanced', students:1240, accent:'#8b5cf6', color:'rgba(139,92,246,0.15)',
+    lessons:['Classical vs Quantum Computing','Qubits & Superposition','Quantum Entanglement','Quantum Gates & Circuits','Shor\'s Algorithm','Grover\'s Algorithm','Quantum Error Correction','NISQ Era Hardware','Programming with Qiskit','Quantum Cryptography'],
+    desc2:'Explore the frontier of computation with quantum mechanics — from theory to real hardware programming.' },
+  { id:3, icon:'🧬', name:'Bioinformatics & Genomics', desc:'DNA sequencing, protein folding, computational biology, and genomic analysis.', tag:'badge-blue', tagLabel:'Life Science', students:2100, accent:'#388bfd', color:'rgba(56,139,253,0.15)',
+    lessons:['Central Dogma of Molecular Biology','DNA Sequencing Techniques','BLAST & Sequence Alignment','Genome Assembly','Protein Structure Prediction','AlphaFold & AI in Biology','CRISPR Gene Editing','Single-Cell RNA Sequencing','Phylogenetics','Drug Discovery with AI'],
+    desc2:'Where biology meets computing — learn to decode the language of life using algorithms and data science.' },
+  { id:4, icon:'🔋', name:'Renewable Energy Engineering', desc:'Solar, wind, battery storage, and sustainable energy systems design.', tag:'badge-gold', tagLabel:'Engineering', students:1870, accent:'#c8941a', color:'rgba(200,148,26,0.15)',
+    lessons:['Energy Fundamentals','Photovoltaic Cell Physics','Solar Farm Design','Wind Turbine Engineering','Battery Storage Systems','Grid Integration','Microgrids & Off-Grid Systems','Energy Policy in Africa','Hydrogen Economy','Smart Energy Management'],
+    desc2:'Build Africa\'s clean energy future — from solar cell physics to national grid design.' },
+  { id:5, icon:'🛰️', name:'Aerospace Engineering', desc:'Orbital mechanics, spacecraft design, propulsion, and satellite systems.', tag:'badge-green', tagLabel:'Space Tech', students:980, accent:'#39d353', color:'rgba(57,211,83,0.15)',
+    lessons:['Orbital Mechanics','Rocket Propulsion','Spacecraft Design','Attitude Control Systems','Re-entry Physics','Satellite Communications','Remote Sensing','Space Mission Planning','Micro-satellites & CubeSats','Africa Space Program Overview'],
+    desc2:'From launch to orbit — master spacecraft engineering and help Africa reach for the stars.' },
+  { id:6, icon:'🧮', name:'Advanced Mathematics', desc:'Linear algebra, calculus, statistics, topology, and mathematical proofs.', tag:'badge-purple', tagLabel:'Foundation', students:4200, accent:'#8b5cf6', color:'rgba(139,92,246,0.15)',
+    lessons:['Linear Algebra for Machine Learning','Multivariable Calculus','Probability Theory','Statistical Inference','Differential Equations','Fourier Analysis','Topology Basics','Number Theory','Optimization Methods','Mathematical Proofs'],
+    desc2:'The language of the universe — build the mathematical foundations every scientist and engineer needs.' },
+  { id:7, icon:'💻', name:'Systems Programming', desc:'Operating systems, compilers, memory management, and low-level computing.', tag:'badge-blue', tagLabel:'CS Core', students:2650, accent:'#388bfd', color:'rgba(56,139,253,0.15)',
+    lessons:['C & Systems Programming','Memory Management','Process Scheduling','File Systems','Networking Stack','Compiler Design','LLVM & IR','Kernel Development','Concurrency & Threads','Performance Optimization'],
+    desc2:'Get close to the metal — understand how computers really work from bits to operating systems.' },
+  { id:8, icon:'🌍', name:'Climate Science & Modeling', desc:'Earth systems, climate models, data science for environmental research.', tag:'badge-gold', tagLabel:'Earth Sci', students:1450, accent:'#c8941a', color:'rgba(200,148,26,0.15)',
+    lessons:['Earth System Dynamics','Atmospheric Physics','Ocean Circulation','Carbon Cycle Modeling','Climate Data Analysis','GCM Models','Remote Sensing & Satellites','Extreme Weather Events','Climate Policy','Africa Climate Futures'],
+    desc2:'Model, analyze, and respond to the greatest challenge of our time — from African datasets to global models.' },
+];
+
+const RESEARCHERS = [
+  { name:'Dr. Amara Diallo', affil:'MIT / Dakar Institute of Technology', avatar:'AD', color:'#1a6b3a', topics:['AI','Neural Networks','NLP'], insight:'The next breakthrough in AI will come from African researchers who understand context the Western world has never considered. Our linguistic diversity alone is a goldmine for NLP.' },
+  { name:'Prof. Zara Okonkwo', affil:'University of Lagos / Stanford', avatar:'ZO', color:'#8b5cf6', topics:['Quantum Computing','Cryptography'], insight:'Quantum supremacy is not about who gets there first — it is about who builds the most robust error correction. Africa has the mathematical talent to lead this.' },
+  { name:'Dr. Kwame Asante', affil:'KNUST / Cambridge', avatar:'KA', color:'#388bfd', topics:['Genomics','CRISPR','Malaria'], insight:'African genomics is decades underfunded. Our genetic diversity holds cures to diseases the rest of the world barely understands. We must build our own research infrastructure.' },
+  { name:'Dr. Fatima Al-Rashid', affil:'Egyptian Space Agency / Caltech', avatar:'FA', color:'#c8941a', topics:['Aerospace','Satellites','Remote Sensing'], insight:'Africa launched its first constellation of Earth-observation satellites. We can now monitor our own continent — crop yields, floods, deforestation — without relying on external data.' },
+  { name:'Prof. Esi Mensah', affil:'University of Ghana / IEA', avatar:'EM', color:'#39d353', topics:['Renewable Energy','Solar','Microgrids'], insight:'The Sahara receives more solar energy per year than all fossil fuels ever burned on Earth. Africa does not have an energy problem — it has an engineering and financing problem.' },
+  { name:'Dr. Ibrahim Touré', affil:'AIMS / Max Planck Institute', avatar:'IT', color:'#c8941a', topics:['Mathematics','Topology','AI Theory'], insight:'Pure mathematics is the immune system of technology. Every major AI breakthrough — from GANs to attention mechanisms — has roots in mathematical structures developed decades earlier.' },
+];
+
+const COMMUNITY_POSTS = [
+  { author:'Chiamaka Eze', role:'Student — Year 2, AI', avatar:'CE', color:'#388bfd', topic:'Artificial Intelligence', time:'2h ago', text:'ASTA just explained backpropagation using an analogy with market feedback loops. Something clicked for me that 3 textbooks couldn\'t explain. This is next level.', likes:47 },
+  { author:'Dr. Amara Diallo', role:'Researcher', avatar:'AD', color:'#1a6b3a', topic:'AI / NLP', time:'5h ago', text:'Important note for students studying transformer attention: the original "Attention Is All You Need" paper omits some critical implementation details that practitioners know. I have added a supplementary note in the AI course comments section covering positional encoding edge cases.', likes:134, researcher:true },
+  { author:'Kofi Acheampong', role:'Student — Year 1, Engineering', avatar:'KA', color:'#8b5cf6', topic:'Renewable Energy', time:'8h ago', text:'Question for anyone who has finished the Solar Farm Design module — does ASTA handle design calculations for bifacial panels? The tracker adjustments aren\'t matching my manual calcs.', likes:12 },
+  { author:'Prof. Esi Mensah', role:'Researcher', avatar:'EM', color:'#39d353', topic:'Energy Engineering', time:'1d ago', text:'@Kofi I have flagged this to the course team. Bifacial albedo calculations are genuinely complex — ASTA\'s model uses a simplified Sandia bifaciality factor. For precision work, I recommend the NREL PVWatts correction method. Will add a researcher note to that lesson.', likes:89, researcher:true },
+];
+
+let currentUser = null;
+let selectedRole = 'student';
+let comments = {};
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  const links = document.querySelectorAll('.nav-link');
+  const map = {home:0,topics:1,researchers:2,community:3};
+  if(map[name]!==undefined) links[map[name]].classList.add('active');
+  if(name==='topics') renderAllTopics();
+  if(name==='researchers') renderResearchers();
+  if(name==='community') renderCommunity();
+}
+
+function renderTopicCard(t, container) {
+  const el = document.createElement('div');
+  el.className = 'topic-card';
+  el.style.setProperty('--card-accent', t.accent);
+  el.innerHTML = `
+    <div class="topic-icon">${t.icon}</div>
+    <div class="topic-name">${t.name}</div>
+    <div class="topic-desc">${t.desc}</div>
+    <div class="topic-meta">
+      <span class="topic-badge ${t.tag}">${t.tagLabel}</span>
+      <span class="topic-students">${t.students.toLocaleString()} learners</span>
+    </div>`;
+  el.onclick = () => openTopic(t);
+  document.getElementById(container).appendChild(el);
+}
+
+function renderFeaturedTopics() {
+  document.getElementById('featured-topics').innerHTML = '';
+  TOPICS.slice(0,4).forEach(t => renderTopicCard(t,'featured-topics'));
+}
+
+function renderAllTopics() {
+  document.getElementById('all-topics').innerHTML = '';
+  TOPICS.forEach(t => renderTopicCard(t,'all-topics'));
+}
+
+function openTopic(topic) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-topic-detail').classList.add('active');
+  const topicComments = comments[topic.id] || [
+    { author:'Dr. Amara Diallo', role:'Researcher', avatar:'AD', color:'#1a6b3a', time:'3h ago', text:'Key insight for this topic: the practical applications section connects directly to ongoing research at 3 African universities. Students should explore the supplementary papers linked in lesson 8.', researcher:true, likes:92 },
+    { author:'Nkechi Obi', role:'Student — Year 3', avatar:'NO', color:'#8b5cf6', time:'6h ago', text:`I used ASTA to break down every lesson in ${topic.name} before the midterm. The "explain it simpler" feature literally saved me. Highly recommend the Feynman technique mode.`, researcher:false, likes:34 },
+  ];
+  comments[topic.id] = topicComments;
+
+  let lessonsHTML = topic.lessons.map((l,i) => `
+    <div class="lesson-item" onclick="askASTALesson('${l}')">
+      <div class="lesson-num">${i+1}</div>
+      <div class="lesson-info">
+        <div class="lesson-name">${l}</div>
+        <div class="lesson-sub">Click to study with ASTA</div>
+      </div>
+      <div class="lesson-duration">~45 min</div>
+    </div>`).join('');
+
+  let commentsHTML = topicComments.map((c,i) => `
+    <div class="comment" id="cmt-${topic.id}-${i}">
+      <div class="comment-avatar" style="background:${c.color}20;color:${c.color}">${c.avatar}</div>
+      <div class="comment-body">
+        <div class="comment-meta">
+          <span class="comment-author">${c.author}</span>
+          ${c.researcher ? '<span class="researcher-badge">RESEARCHER</span>' : ''}
+          <span class="comment-role">${c.role}</span>
+          <span class="comment-time">${c.time}</span>
+        </div>
+        <div class="comment-text">${c.text}</div>
+        <div class="comment-actions">
+          <span class="comment-action" onclick="likeComment(${topic.id},${i})">▲ <span id="likes-${topic.id}-${i}">${c.likes}</span></span>
+          <span class="comment-action">Reply</span>
+        </div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('topic-detail-content').innerHTML = `
+    <button class="back-btn" onclick="showView('topics')">← Back to courses</button>
+    <div class="topic-detail-header">
+      <div style="font-size:40px;margin-bottom:12px">${topic.icon}</div>
+      <div class="topic-detail-title">${topic.name}</div>
+      <div class="topic-detail-meta">
+        <span class="topic-badge ${topic.tag}">${topic.tagLabel}</span>
+        <span>${topic.students.toLocaleString()} learners</span>
+        <span>${topic.lessons.length} lessons</span>
+      </div>
+      <p style="margin-top:14px;font-size:14px;color:var(--ast-muted);line-height:1.6;max-width:600px">${topic.desc2}</p>
+    </div>
+    <div style="margin-bottom:20px">
+      <div style="font-size:12px;color:var(--ast-muted);margin-bottom:6px">Your progress</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:20%"></div></div>
+      <div style="font-size:11px;color:var(--ast-muted);margin-top:4px">2 / ${topic.lessons.length} lessons completed</div>
+    </div>
+
+    <div class="ai-explain">
+      <div class="ai-explain-header">🤖 ASTA says about ${topic.name}</div>
+      <div class="ai-explain-body" id="asta-intro">I am ready to help you master ${topic.name}. Click any lesson below and I will explain every concept from first principles — using examples, analogies, and step-by-step breakdowns — until you truly understand.</div>
+      <div class="ai-explain-actions">
+        <button class="mini-btn" onclick="astaSimplify('${topic.name}')">Explain simpler</button>
+        <button class="mini-btn" onclick="astaExample('${topic.name}')">Give me an example</button>
+        <button class="mini-btn" onclick="astaQuiz('${topic.name}')">Quiz me</button>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab(this,'lessons-tab')">Lessons</button>
+      <button class="tab" onclick="switchTab(this,'comments-tab')">Comments & Research (${topicComments.length})</button>
+    </div>
+    
+    <div id="lessons-tab">
+      <div class="lesson-list">${lessonsHTML}</div>
+    </div>
+
+    <div id="comments-tab" style="display:none">
+      <div class="comments-section">
+        <div style="font-size:13px;color:var(--ast-muted);margin-bottom:16px">Student discussions and researcher insights on ${topic.name}</div>
+        <div class="comment-form">
+          <textarea id="comment-input-${topic.id}" placeholder="Share your question, insight, or discussion…"></textarea>
+          <button class="comment-post-btn" onclick="postComment(${topic.id})">Post</button>
+        </div>
+        <div id="comments-list-${topic.id}">${commentsHTML}</div>
+      </div>
+    </div>`;
+}
+
+function switchTab(btn, tabId) {
+  btn.closest('.topic-detail').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['lessons-tab','comments-tab'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.display = id===tabId ? 'block' : 'none';
+  });
+}
+
+function postComment(topicId) {
+  const inp = document.getElementById('comment-input-'+topicId);
+  if(!inp || !inp.value.trim()) return;
+  const name = currentUser ? currentUser.name : 'Guest Student';
+  const initials = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const newComment = { author:name, role:currentUser?currentUser.role:'Guest', avatar:initials, color:'#388bfd', time:'just now', text:inp.value.trim(), researcher:false, likes:0 };
+  if(!comments[topicId]) comments[topicId]=[];
+  comments[topicId].push(newComment);
+  const idx = comments[topicId].length-1;
+  const div = document.createElement('div');
+  div.className='comment';
+  div.id=`cmt-${topicId}-${idx}`;
+  div.innerHTML=`<div class="comment-avatar" style="background:${newComment.color}20;color:${newComment.color}">${initials}</div>
+    <div class="comment-body">
+      <div class="comment-meta"><span class="comment-author">${newComment.author}</span><span class="comment-role">${newComment.role}</span><span class="comment-time">just now</span></div>
+      <div class="comment-text">${newComment.text}</div>
+      <div class="comment-actions"><span class="comment-action">▲ <span id="likes-${topicId}-${idx}">0</span></span><span class="comment-action">Reply</span></div>
+    </div>`;
+  document.getElementById('comments-list-'+topicId).prepend(div);
+  inp.value='';
+}
+
+function likeComment(topicId, idx) {
+  const el = document.getElementById(`likes-${topicId}-${idx}`);
+  if(el) el.textContent = parseInt(el.textContent)+1;
+}
+
+function renderResearchers() {
+  document.getElementById('researchers-grid').innerHTML = RESEARCHERS.map(r=>`
+    <div class="researcher-card">
+      <div class="researcher-header">
+        <div class="researcher-avatar" style="background:${r.color}20;color:${r.color}">${r.avatar}</div>
+        <div>
+          <div class="researcher-name">${r.name}</div>
+          <div class="researcher-affil">${r.affil}</div>
+        </div>
+      </div>
+      <div class="researcher-topics">${r.topics.map(t=>`<span class="researcher-topic-tag">${t}</span>`).join('')}</div>
+      <div class="researcher-insight">${r.insight}</div>
+    </div>`).join('');
+}
+
+function renderCommunity() {
+  document.getElementById('community-list').innerHTML = COMMUNITY_POSTS.map((p,i)=>`
+    <div class="comment" style="background:var(--ast-surface);border:1px solid var(--ast-border);border-radius:10px;padding:18px;margin-bottom:12px">
+      <div class="comment-avatar" style="background:${p.color}20;color:${p.color}">${p.avatar}</div>
+      <div class="comment-body">
+        <div class="comment-meta">
+          <span class="comment-author">${p.author}</span>
+          ${p.researcher?'<span class="researcher-badge">RESEARCHER</span>':''}
+          <span class="comment-role">${p.role}</span>
+          <span class="topic-badge badge-blue" style="font-size:10px;padding:2px 7px">${p.topic}</span>
+          <span class="comment-time">${p.time}</span>
+        </div>
+        <div class="comment-text" style="margin-top:6px">${p.text}</div>
+        <div class="comment-actions" style="margin-top:10px">
+          <span class="comment-action">▲ ${p.likes}</span>
+          <span class="comment-action">Reply</span>
+          <span class="comment-action">Share</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function showModal(type) {
+  const overlay = document.getElementById('modal-overlay');
+  const content = document.getElementById('modal-content');
+  overlay.style.display='flex';
+  if(type==='signup') {
+    content.innerHTML=`<button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-title">Join AST University</div>
+      <div class="modal-sub">Africa's AI-native university — free to start</div>
+      <div class="form-row"><label class="form-label">Full name</label><input class="form-input" id="reg-name" placeholder="Your full name" /></div>
+      <div class="form-row"><label class="form-label">Email address</label><input class="form-input" id="reg-email" type="email" placeholder="you@example.com" /></div>
+      <div class="form-row"><label class="form-label">Country</label><input class="form-input" id="reg-country" placeholder="Kenya, Nigeria, Ghana…" /></div>
+      <div class="form-row"><label class="form-label">I am joining as</label>
+        <div class="role-select">
+          <div class="role-opt selected" onclick="selectRole(this,'student')"><div class="role-opt-icon">🎓</div>Student</div>
+          <div class="role-opt" onclick="selectRole(this,'researcher')"><div class="role-opt-icon">🔬</div>Researcher</div>
+          <div class="role-opt" onclick="selectRole(this,'professional')"><div class="role-opt-icon">💼</div>Professional</div>
+          <div class="role-opt" onclick="selectRole(this,'educator')"><div class="role-opt-icon">📚</div>Educator</div>
+        </div>
+      </div>
+      <button class="modal-submit" onclick="completeSignup()">Create free account →</button>`;
+  } else {
+    content.innerHTML=`<button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-title">Welcome back</div>
+      <div class="modal-sub">Sign in to continue learning</div>
+      <div class="form-row"><label class="form-label">Email address</label><input class="form-input" placeholder="you@example.com" /></div>
+      <div class="form-row"><label class="form-label">Password</label><input class="form-input" type="password" placeholder="••••••••" /></div>
+      <button class="modal-submit" onclick="closeModal()">Sign in →</button>
+      <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--ast-muted)">No account? <span style="color:var(--ast-accent);cursor:pointer" onclick="showModal('signup')">Enroll free</span></div>`;
+  }
+}
+
+function selectRole(el, role) {
+  document.querySelectorAll('.role-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRole = role;
+}
+
+function completeSignup() {
+  const name = document.getElementById('reg-name')?.value || 'Student';
+  const email = document.getElementById('reg-email')?.value || '';
+  if(!name.trim()) return;
+  currentUser = { name: name.trim(), email, role: selectedRole.charAt(0).toUpperCase()+selectedRole.slice(1) };
+  document.getElementById('modal-content').innerHTML=`
+    <div style="text-align:center;padding:20px 0">
+      <div class="success-check">✓</div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:8px">Welcome, ${name.split(' ')[0]}!</div>
+      <div style="font-size:13px;color:var(--ast-muted);margin-bottom:24px">Your AST University account is ready. Start exploring courses now.</div>
+      <button class="btn btn-primary" style="padding:11px 28px;font-size:14px" onclick="closeModal();showView('topics')">Browse courses →</button>
+    </div>`;
+}
+
+function closeModal() { document.getElementById('modal-overlay').style.display='none'; }
+
+// Demo AI chat
+const DEMO_RESPONSES = {
+  default: "Great question! Let me break this down step by step. I will use analogies and examples to make sure this is completely clear to you. Which part would you like me to explain first — the theory, or a practical example?",
+  transformer: "A Transformer is a neural network architecture that uses a mechanism called 'self-attention.' Imagine you are reading a sentence — your brain doesn't just read word by word; it notices which words relate to which other words across the whole sentence. That's exactly what self-attention does: for every word (token), it looks at ALL other tokens and decides how much attention to pay to each one. This is what made Transformers so powerful — unlike older RNNs, they process all tokens simultaneously, understanding long-range relationships. Want me to go deeper on the math behind attention scores?",
+  quantum: "Quantum computing leverages quantum mechanics to process information in fundamentally different ways than classical computers. The key concept is the qubit — unlike a classical bit (0 or 1), a qubit can exist in superposition, meaning it can represent BOTH 0 and 1 simultaneously until it is measured. Combine this with entanglement (where qubits become correlated regardless of distance), and you get a computer that can explore many solutions in parallel. Think of it like this: a classical computer tries every door in a maze one at a time; a quantum computer can try all doors at once. Want me to explain qubits mathematically?",
+  dna: "DNA (deoxyribonucleic acid) is essentially a biological instruction manual written in a 4-letter alphabet: A (adenine), T (thymine), G (guanine), and C (cytosine). These four bases pair up — A with T, G with C — forming the famous double helix. The sequence of these bases encodes genes, which are instructions for building proteins. Proteins then do virtually everything in your body — from catalyzing reactions to forming structures. In bioinformatics, we treat DNA as a string of characters and apply computer science algorithms (like pattern matching, sequence alignment) to analyze it. What aspect would you like to explore further?",
+};
+
+function sendDemoMsg() {
+  const input = document.getElementById('demo-input');
+  const msgs = document.getElementById('demo-msgs');
+  const text = input.value.trim();
+  if(!text) return;
+  
+  const userMsg = document.createElement('div');
+  userMsg.className='msg user';
+  userMsg.innerHTML=`<div class="msg-avatar">S</div><div class="msg-bubble">${text}</div>`;
+  msgs.appendChild(userMsg);
+  input.value='';
+  
+  setTimeout(()=>{
+    const lower = text.toLowerCase();
+    let response = DEMO_RESPONSES.default;
+    if(lower.includes('transformer')||lower.includes('attention')) response=DEMO_RESPONSES.transformer;
+    else if(lower.includes('quantum')) response=DEMO_RESPONSES.quantum;
+    else if(lower.includes('dna')||lower.includes('gene')) response=DEMO_RESPONSES.dna;
+    
+    const aiMsg = document.createElement('div');
+    aiMsg.className='msg ai';
+    aiMsg.innerHTML=`<div class="msg-avatar">A</div><div class="msg-bubble">${response}</div>`;
+    msgs.appendChild(aiMsg);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 800);
+  
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function askASTALesson(lesson) {
+  const el = document.getElementById('asta-intro');
+  if(el) { el.textContent = `Now teaching: "${lesson}". I will break this down into clear, digestible parts. We start with the core concept, build intuition with an analogy, then work through a concrete example. Ask me to go faster, slower, simpler, or deeper at any time.`; }
+}
+
+function astaSimplify(topic) {
+  const el = document.getElementById('asta-intro');
+  if(el) el.textContent = `Here is ${topic} in the simplest possible terms: Imagine the most complex parts are like building blocks — each one has a job, and together they create something remarkable. I will explain just one block at a time until everything clicks. Which concept felt most confusing?`;
+}
+
+function astaExample(topic) {
+  const el = document.getElementById('asta-intro');
+  if(el) el.textContent = `Real-world example for ${topic}: In East Africa right now, this technology is being applied to solve local challenges — from agricultural yield prediction to healthcare diagnostics. Let me show you exactly how the theory maps to what engineers are building today.`;
+}
+
+function astaQuiz(topic) {
+  const el = document.getElementById('asta-intro');
+  if(el) el.textContent = `Quick comprehension check on ${topic}: Here is a question — don't look it up yet. Think about what you just learned and try to answer first. This active recall approach will cement your understanding far better than re-reading. Ready?`;
+}
+
+renderFeaturedTopics();
+</script>
